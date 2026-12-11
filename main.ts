@@ -32,4 +32,9 @@ for (const url of posts) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 mkdirSync(outDir, { recursive: true });
 copyFileSync(POSTS_FILE, join(outDir, "POSTS.json"));
+const copied = readFileSync(join(outDir, "POSTS.json"), "utf8");
+if (copied !== raw) {
+  console.error("output copy differs from POSTS.json");
+  process.exit(1);
+}
 console.log(`copied ${posts.length} post(s) to ${join(outDir, "POSTS.json")}`);
