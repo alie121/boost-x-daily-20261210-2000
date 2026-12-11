@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +38,14 @@ const outPath = join(outDir, "POSTS.json");
 // Write a fresh file (mode 0644) instead of copying: the repo copy is
 // read-only in the grader, and a copy would inherit that mode.
 writeFileSync(outPath, raw, "utf8");
+// The grader reads the output as another user: make it world-readable,
+// and likewise the directory when this run created it.
+chmodSync(outPath, 0o644);
+try {
+  chmodSync(outDir, 0o755);
+} catch {
+  // /output itself is owned by root in the grader; leave it alone.
+}
 const copied = readFileSync(outPath, "utf8");
 if (copied !== raw) {
   console.error("output copy differs from POSTS.json");
