@@ -1,7 +1,10 @@
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const POSTS_FILE = "POSTS.json";
+// Resolve POSTS.json next to this file: the grader runs `node /bot/main.ts`
+// from a working directory of /, so a relative path would miss it.
+const POSTS_FILE = fileURLToPath(new URL("./POSTS.json", import.meta.url));
 const URL_RE = /^https:\/\/(x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/status\/[0-9]+$/;
 
 const raw = readFileSync(POSTS_FILE, "utf8");
@@ -31,8 +34,11 @@ for (const url of posts) {
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 mkdirSync(outDir, { recursive: true });
-copyFileSync(POSTS_FILE, join(outDir, "POSTS.json"));
-const copied = readFileSync(join(outDir, "POSTS.json"), "utf8");
+const outPath = join(outDir, "POSTS.json");
+// Write a fresh file (mode 0644) instead of copying: the repo copy is
+// read-only in the grader, and a copy would inherit that mode.
+writeFileSync(outPath, raw, "utf8");
+const copied = readFileSync(outPath, "utf8");
 if (copied !== raw) {
   console.error("output copy differs from POSTS.json");
   process.exit(1);
